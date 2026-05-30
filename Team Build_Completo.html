@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Team Builder: Roma vs Bizantium</title>
+    <style>
+        /* ==================== VARIABILI GLOBALI (MODIFICA QUI) ==================== */
+        :root {
+            --larghezza-giocatore-titolari: 223px;
+            --larghezza-giocatore-panchina: 180px;
+            --larghezza-ruolo-panchina: 40px;
+            --larghezza-costo: 45px;
+            --larghezza-rango: 30px;
+            --larghezza-stat: 30px;
+            --larghezza-capitano: 40px;
+            --larghezza-regole: 150px;
+            --larghezza-abilita: 300px;
+            --larghezza-costo-ab: 45px;
+        }
+        /* ==================== VARIABILI GLOBALI ==================== */
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #e0d7c6;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1600px;
+            margin: auto;
+            background: #fffdfa;
+            padding: 30px;
+            border: 1px solid #bc9e82;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .fazione-Roma { --primary: #a02020; }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #4a3728;
+            padding: 10px 30px;
+            margin: -30px -30px 20px -30px;
+            color: white;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .logo-area img {
+            height: 120px;
+            width: auto;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .input-group label {
+            font-size: 0.75em;
+            color: #d2b48c;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .input-group select, .input-group input {
+            padding: 6px;
+            border-radius: 4px;
+            border: none;
+        }
+        .check-mercenari {
+            width: 20px;
+            height: 20px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+        .header-inputs {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .btn-top {
+            height: 32px;
+            line-height: 32px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            font-size: 0.75em;
+        }
+        .btn-salva { background: #28a745; color: white; }
+        .btn-carica { background: #ffc107; color: #212529; }
+        .btn-pdf { background: #dc3545; color: white; }
+        .btn-reset-squadra { background: #161481; color: white; }
+
+        /* ==================== VALIDATION PANEL ==================== */
+        .validation-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f4f1ea;
+            border: 2px solid #4a3728;
+            border-radius: 8px;
+        }
+        .rule-badge {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85em;
+            flex: 1;
+            text-align: center;
+        }
+        .rule-ok { background-color: #d4edda; color: #155724; }
+        .rule-err { background-color: #f8d7da; color: #721c24; }
+
+        /* ==================== TITOLO SQUADRA ==================== */
+        .team-title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 1200px;
+            margin: 0 auto 20px auto;
+            gap: 120px;
+        }
+        .logo-fazione-titolo {
+            height: 60px;
+            width: auto;
+            flex-shrink: 0;
+        }
+        .team-title-display {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #4a3728;
+            text-transform: uppercase;
+            white-space: nowrap;
+            margin: 0;
+        }
+        .animus-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .animus-label {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1em;
+            text-transform: uppercase;
+        }
+        .animus-value {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3em;
+            background: white;
+        }
+        .punti-fazione-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .punti-fazione-label {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1em;
+            text-transform: uppercase;
+        }
+        .punti-fazione-value {
+            min-width: 40px;
+            width: auto;
+            height: 40px;
+            border-radius: 20px;
+            border: 3px solid var(--primary);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5em;
+            background: white;
+            padding: 0 8px;
+        }
+
+        /* ==================== INTESTAZIONE ROSA ==================== */
+        .rosa-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 5px;
+            width: 102%;
+            margin-bottom: 30px;
+        }
+        .col-numero { width: 38px; }
+        .col-giocatore { width: var(--larghezza-giocatore); margin-left: 20px; }
+        .col-ruolo-panchina { width: var(--larghezza-ruolo-panchina); margin-left: 8px; }
+        .col-costo { width: var(--larghezza-costo); margin-left: 30px; text-align: center; }
+        .col-rango { width: var(--larghezza-rango); margin-left: 24px; text-align: center; }
+        .col-reset { width: 50px; }
+        .stat-container { display: flex; gap: 7px; margin-left: 5px; }
+        .stat-box { width: var(--larghezza-stat); text-align: center; font-weight: bold; font-size: 1em; }
+        .col-capitano { width: var(--larghezza-capitano); display: flex; justify-content: center; margin-left: 17px; }
+        .capitano-cerchio {
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .col-regole { width: var(--larghezza-regole); margin-left: 30px; }
+        .col-abilita { width: var(--larghezza-abilita); margin-left: 80px; }
+        .col-costo-ab { width: var(--larghezza-costo-ab); margin-left: 15px; text-align: center; }
+
+        /* ==================== RIGHE GIOCATORI ==================== */
+        .main-content {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 70px;
+            width: 100%;
+        }
+        #colonna-selezione {
+            width: 1200px;
+            flex-shrink: 0;
+        }
+        .slot-riga {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            margin-bottom: 4px;
+            gap: 0;
+            width: 1500px;
+        }
+        .slot-riga select:first-of-type {
+            width: var(--larghezza-giocatore);
+            margin-right: 4px;
+            font-size: 1em;
+        }
+        .ruolo-panchina-select {
+            padding: 0 !important;
+            font-size: 0.7em;
+            margin-right: 4px;
+        }
+        .slot-riga select:nth-of-type(2) {
+            font-size: 1em;
+        }
+        .numero-cerchio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2.5px solid var(--primary);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8em;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        .costo-box {
+            width: var(--larghezza-costo);
+            padding: 4px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            background: #eee;
+            font-size: 0.8em;
+            margin-right: 8px;
+            margin-left: 8px;
+        }
+        .slot-riga.panchina .costo-box {
+            margin-left: 12px;
+        }
+        .rango-display {
+            width: var(--larghezza-rango);
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary);
+            font-size: 1em;
+            margin-right: 8px;
+        }
+        .btn-reset {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 10px;
+            margin-right: 8px;
+        }
+        .stat-riga-container {
+            display: flex;
+            gap: 5px;
+            margin-right: 8px;
+        }
+        .stat-riga-box {
+            width: var(--larghezza-stat);
+            height: 22px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            text-align: center;
+            line-height: 22px;
+            font-size: 1em;
+            font-weight: bold;
+        }
+        .capitano-radio-container {
+            width: var(--larghezza-capitano);
+            text-align: center;
+            margin-right: 8px;
+        }
+        .regole-box {
+            width: var(--larghezza-regole);
+            height: 22px;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+            border-radius: 3px;
+            font-size: 0.7em;
+            padding: 0 5px;
+            line-height: 22px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-right: 15px;
+        }
+        .abilita-select {
+            width: var(--larghezza-abilita);
+            min-width: var(--larghezza-abilita);
+            padding: 2px;
+            font-size: 0.75em !important;
+            margin-right: 15px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+
+        /* ==================== LINEA REPARTO ==================== */
+        .linea-reparto-container {
+            position: relative;
+            text-align: left;
+            margin: 10px 0 10px 0;
+            width: 100%;
+        }
+        .linea-reparto-container::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 1px;
+            background: var(--primary);
+            z-index: 1;
+        }
+        .testo-reparto {
+            position: relative;
+            z-index: 2;
+            background: #fffdfa;
+            padding: 0 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: var(--primary);
+            text-transform: uppercase;
+            display: inline-block;
+            width: 100px;
+            text-align: center;
+            left: 40px;
+        }
+
+        /* ==================== COMITATUS ==================== */
+        .griglia-icone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 5px 0;
+        }
+        .wrapper-icona {
+            position: relative;
+            cursor: pointer;
+            width: 52px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+        .icona-p {
+            width: 52px;
+            height: 52px;
+            border: 1px solid #634b3a;
+            border-radius: 4px;
+            background: #3a2b1f;
+            transition: all 0.2s;
+            filter: grayscale(100%) brightness(0.6);
+            object-fit: cover;
+        }
+        .wrapper-icona.attiva .icona-p {
+            filter: grayscale(0%) brightness(1.2);
+            border-color: #fff;
+            box-shadow: 0 0 8px #d2b48c;
+        }
+        .label-livello {
+            margin-top: 2px;
+            color: #d2b48c;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-align: center;
+            height: 15px;
+            text-transform: uppercase;
+        }
+        .linea-torneo-container {
+            position: relative;
+            text-align: center;
+            margin: 15px 0 10px 0;
+            width: 100%;
+        }
+        .linea-torneo-container::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 1px;
+            background: #d2b48c;
+            z-index: 1;
+            opacity: 0.5;
+        }
+        .testo-torneo {
+            position: relative;
+            z-index: 2;
+            background: #4a3728;
+            padding: 0 10px;
+            font-size: 0.65em;
+            font-weight: bold;
+            color: #d2b48c;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .griglia-effimeri {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .riga-effimero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 5px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 3px;
+            font-size: 0.65em;
+            color: #eee;
+        }
+        .riga-schema {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            background: rgba(0,0,0,0.1);
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+        .label-schema-fonte {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 0.65em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .select-schema {
+            flex-grow: 1;
+            font-size: 0.7em;
+            background: #eee;
+            border: 1px solid #ccc;
+            border-radius: 2px;
+            padding: 1px;
+            cursor: pointer;
+        }
+        .fascia-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        .fascia-title {
+            color: #d2b48c;
+            font-size: 0.7em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .fascia-buttons {
+            display: flex;
+            gap: 4px;
+        }
+        .fascia-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #d2b48c;
+            background: transparent;
+            color: #d2b48c;
+            font-weight: bold;
+            font-size: 0.7em;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .fascia-btn.active {
+            background: #d2b48c;
+            color: #4a3728;
+        }
+        .fascia-info {
+            text-align: center;
+            font-size: 0.65em;
+            color: #d2b48c;
+            margin-bottom: 8px;
+            padding: 2px 5px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+
+        /* ==================== STAMPA ==================== */
+        @media print {
+    .no-print { display: none !important; }
+    body {
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+    .top-bar, button, input[type="file"], .header-inputs {
+        display: none !important;
+    }
+    .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    @page {
+        size: A4 landscape;
+        margin: 5mm;
+    }
+    .slot-riga {
+        transform: scale(1);
+        transform-origin: left top;
+        margin-bottom: 2px !important;
+        margin-left: 0px !important;
+        width: 100% !important;
+    }
+    .slot-riga:not(.panchina) .select-calciatore {
+    width: 310px !important;
+    }
+    .slot-riga.panchina .select-calciatore {
+    width: 200px !important;
+}
+    .rosa-header {
+    margin-left: 2px !important;
+    width: calc(100%) !important;
+    gap: 0px !important;
+    }
+    .rosa-header .col-costo {
+    margin-left: 120px !important;
+}
+.rosa-header .col-rango {
+    margin-left: 10px !important;
+}
+.rosa-header .stat-container {
+    margin-left: -20px !important;
+    gap: 9px !important;
+}
+.rosa-header .col-capitano {
+    position: relative;
+    left: -16px !important;
+}
+.rosa-header .col-regole {
+    position: relative;
+    left: -55px !important;
+}
+.rosa-header .col-costo-ab {
+    position: relative;
+    left: -15px !important;
+}
+   .slot-riga .stat-riga-container {
+    position: relative;
+    left: -15px !important;
+}
+    .col-capitano {
+        margin-left: 30px !important;
+    }
+    .col-regole {
+        margin-left: 50px !important;
+    }
+    .col-abilita {
+        margin-left: 100px !important;
+    }
+    .col-costo-ab {
+        margin-left: -100px !important;
+    }
+    .btn-reset, input[type="radio"] {
+        display: yes !important;
+    }
+    .slot-riga .stat-riga-container {
+        margin-left: 20px !important;
+        gap: 8px !important;
+    }
+    .slot-riga .capitano-radio-container {
+    position: relative;
+    left: -10px !important;
+}
+    .slot-riga .regole-box {
+    position: relative;
+    left: -10px !important;
+    width: 180px !important;
+}
+    .slot-riga .abilita-select {
+        margin-left: 0px !important;
+    }
+    .slot-riga .costo-box:last-of-type {
+        margin-left: 0px !important;
+    }
+    #area-comitatus {
+    margin-left: -50px !important;
+}
+.linea-reparto-container::before {
+    display: block !important;
+    opacity: 1 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+#opzioni-bizantium span {
+    white-space: nowrap !important;
+}
+#opzioni-bizantium img {
+    position: relative;
+    left: -20px !important;
+}
+#opzioni-persepolis img {
+    position: relative;
+    left: -40px !important;
+}
+}
+/* ==================== PANNELLO OPZIONI FAZIONE ==================== */
+.opzioni-fazione-container {
+    width: 99.5%;
+    margin-top: 10px;
+    display: flex;
+    border: 3px solid var(--primary);
+    border-radius: 8px;
+    background: #fffdfa;
+    overflow: hidden;
+    height: 160px;
+}
+
+.opzioni-etichetta {
+    background: var(--primary);
+    color: white;
+    width: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    padding: 10px 0;
+    border-right: 2px solid rgba(0,0,0,0.2);
+}
+
+.opzioni-etichetta span {
+    display: block;
+    line-height: 1.3;
+}
+
+.opzioni-contenuto {
+    flex: 2;
+    padding: 12px 20px;
+    background: #faf7f0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.pannello-dx {
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    flex-shrink: 0;
+    border-left: 2px solid var(--primary);
+}
+
+.box-regole {
+    flex: 5;
+    padding: 8px 12px;
+    background: #faf7f0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--primary);
+}
+
+.box-rivalita {
+    flex: 1;
+    padding: 8px 12px;
+    background: #faf7f0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.box-rivalita .box-titolo {
+    margin-bottom: 0;
+    margin-right: 5px;
+}
+
+.box-rivalita #rivalita-contenuto {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.box-titolo {
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 0.75em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+}
+
+.box-regole .regola-item,
+.box-rivalita .rivalita-item {
+    font-size: 0.75em;
+    color: #333;
+    padding: 1px 0;
+}
+
+.box-rivalita .rivalita-item {
+    font-weight: bold;
+    color: var(--primary);
+}
+.contatori-clann-wrapper {
+    display: flex;
+    gap: 15px;
+    margin-left: 10px;
+    margin-right: 10px;
+    padding-left: 10px;
+    border-left: 2px solid var(--primary);
+}
+
+.contatori-colonna {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 10px;
+}
+
+.contatore-riga {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85em;
+    padding: 4px 0;
+}
+
+.contatore-numero {
+    width: 22px;
+    height: 20px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    text-align: center;
+    line-height: 20px;
+    font-weight: bold;
+    background: #f0f0f0;
+    font-size: 0.9em;
+}
+
+.btn-apri-clann {
+    width: 120px;
+    height: 120px;
+    padding: 0;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1em;
+    line-height: 1.3;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.btn-apri-clann .piu-grande {
+    font-size: 3em;
+    line-height: 1;
+}
+
+.btn-apri-clann .testo-clann {
+    font-size: 0.9em;
+}
+
+.input-group label {
+    font-size: 1em;
+    color: #d2b48c;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+/* ==================== POPUP CLANN ==================== */
+.popup-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.popup-overlay.attivo {
+    display: flex;
+}
+
+.popup-clann {
+    background: #fffdfa;
+    border: 3px solid var(--primary);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 1200px;
+    width: 95%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.popup-clann h3 {
+    color: var(--primary);
+    margin: 0 0 15px 0;
+    text-align: center;
+}
+
+.griglia-clann {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.clann-card {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    background: #faf7f0;
+}
+
+.clann-card:hover {
+    border-color: var(--primary);
+}
+
+.clann-card.selezionato {
+    border-color: #28a745;
+    background: #d4edda;
+}
+
+.clann-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.clann-card .clann-nome {
+    font-weight: bold;
+    color: var(--primary);
+    font-size: 1.2em;
+}
+
+.clann-card .clann-costo {
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.clann-card-body {
+    display: flex;
+    gap: 10px;
+}
+
+.clann-card img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+}
+
+.clann-card .clann-membri {
+    font-size: 1.2em;
+    color: #333;
+    line-height: 1.4;
+}
+
+.btn-chiudi-popup {
+    display: block;
+    margin: 15px auto 0;
+    padding: 12px 40px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1.2em;
+}
+
+.clann-selezionati-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: 15px;
+}
+
+.clann-selezionato-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    background: white;
+    font-size: 0.8em;
+}
+
+.clann-selezionato-card img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+}
+
+.clann-sel-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.clann-selezionato-card .clann-sel-nome {
+    font-weight: bold;
+    color: var(--primary);
+    font-size: 1.5em;
+}
+
+.clann-selezionato-card .clann-sel-costo {
+    color: #333;
+    font-size: 1.5em;
+}
+
+.clann-rimuovi {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    background: red;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1.2em;
+    line-height: 1;
+}
+.checkbox-legionario {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+    </style>
+</head>
+<script src="Database.js"></script>
+<script src="OpzioniFazione.js"></script>
+<body id="body-fazione" class="fazione-Roma">
+<div class="container">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="logo-area">
+            <img src="Immagini/logo.png" alt="Logo">
+            <div class="input-group">
+                <label>Nome Squadra</label>
+                <input type="text" id="team-name" placeholder="Inserisci nome..." style="width: 150px;" oninput="aggiornaTitoloSquadra()">
+            </div>
+            <div class="input-group">
+                <label>Fazione</label>
+                <select id="fazione-select" onchange="cambiaFazione()" style="width: 160px;">
+                    <option value="Roma">Roma</option>
+                    <option value="Bizantium">Bizantium</option>
+                    <option value="Persepolis">Persepolis</option>
+                    <option value="Alexandria">Alexandria</option>
+                    <option value="Kattegat">Kattegat</option>
+                    <option value="Karakorum">Karakorum</option>
+                    <option value="Carthagine">Carthagine</option>
+                    <option value="Enclaves Celtiche">Enclaves Celtiche</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="header-inputs no-print">
+            <div class="input-group" style="margin-left: -100px;">
+                <label>Tipo Partita</label>
+                <select id="tipo-competizione" onchange="aggiornaTutto()" style="width: 130px;">
+                    <option value="Singola">Singola</option>
+                    <option value="Campionato">Torneo</option>
+                </select>
+            </div>
+
+            <div class="input-group" style="align-items: center;">
+                <label>Mercenari</label>
+                <input type="checkbox" id="abilita-mercenari" onchange="aggiornaTutto()" checked class="check-mercenari">
+            </div>
+
+            <div class="input-group">
+                <label>Modulo</label>
+                <select id="modulo-select" onchange="aggiornaTutto()" style="width: 70px;">
+                    <option value="5-4-1">5-4-1</option>
+                    <option value="5-3-2">5-3-2</option>
+                    <option value="4-4-2">4-4-2</option>
+                    <option value="4-3-3">4-3-3</option>
+                    <option value="3-5-2">3-5-2</option>
+                    <option value="3-4-3">3-4-3</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Budget</label>
+                <input type="number" id="max-budget" value="30000" onchange="aggiornaTutto()" style="width: 80px;">
+            </div>
+
+            <button onclick="salvaSquadra()" class="btn-top btn-salva">Salva</button>
+            <button onclick="document.getElementById('input-file').click()" class="btn-top btn-carica">Carica</button>
+            <button onclick="esportaPDF()" class="btn-top btn-pdf">PDF</button>
+            <button onclick="resetSquadra()" class="btn-top btn-reset-squadra">Reset</button>
+            <input type="file" id="input-file" style="display:none;" onchange="caricaSquadra(event)">
+        </div>
+    </div>
+
+    <!-- VALIDATION PANEL -->
+    <div class="validation-row" id="validation-panel"></div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <div id="colonna-selezione">
+            <!-- TITOLO SQUADRA -->
+            <div class="team-title-container">
+    <img id="logo-fazione-titolo" src="Immagini/Logo Roma.png" alt="Fazione" class="logo-fazione-titolo">
+    <div id="team-title-display" class="team-title-display">SQUADRA SENZA NOME</div>
+    <div class="punti-fazione-container">
+        <span class="punti-fazione-label">Punti Fazione</span>
+        <div id="totale-punti-fazione" class="punti-fazione-value">0</div>
+    </div>
+    <div class="animus-container">
+        <span class="animus-label">Animus</span>
+        <div id="totale-animus" class="animus-value">0</div>
+    </div>
+</div>
+
+            <!-- INTESTAZIONE ROSA -->
+            <div class="rosa-header">
+                <div class="col-numero"></div>
+                <div class="col-giocatore" style="font-weight: bold; color: var(--primary);">Rosa Squadra</div>
+                <div class="col-costo" style="font-weight: bold; color: var(--primary); margin-left: 110px;">Costo</div>
+                <div class="col-rango" style="font-weight: bold; color: var(--primary); margin-left: 16px;">R</div>
+                <div class="col-reset"></div>
+                <div class="stat-container">
+                    <div class="stat-box" style="color: var(--primary); margin-left: -18px;">M</div>
+                    <div class="stat-box" style="color: var(--primary);">P</div>
+                    <div class="stat-box" style="color: var(--primary);">T</div>
+                    <div class="stat-box" style="color: var(--primary);">F</div>
+                    <div class="stat-box" style="color: var(--primary);">A</div>
+                    <div class="stat-box" style="color: var(--primary);">An</div>
+                </div>
+                <div class="col-capitano" style="margin-left: 12px;">
+                    <div class="capitano-cerchio">C</div>
+                </div>
+                <div class="col-regole" style="font-weight: bold; color: var(--primary);">Regole Speciali</div>
+                <div class="col-abilita" style="font-weight: bold; color: var(--primary);margin-left: 130px;">Abilità</div>
+                <div class="col-costo-ab" style="font-weight: bold; color: var(--primary); margin-left: -100px;">C.Ab</div>
+            </div>
+
+            <!-- SLOTS CONTAINER -->
+            <div id="slots-container"></div>
+        </div>
+
+        <!-- COMITATUS -->
+        <div id="area-comitatus" style="width: 300px; background: #4a3728; border-radius: 8px; padding: 12px; color: white; flex-shrink: 0; box-shadow: 4px 4px 10px rgba(0,0,0,0.3); position: sticky; margin-top: 13px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; border-bottom: 1px solid #d2b48c; padding-bottom: 10px; margin-bottom: 15px;">
+                <div style="display: flex; align-items: center; gap: 5px;">
+                    <h3 style="color: #d2b48c; margin: 0; text-transform: uppercase; font-size: 0.75em; letter-spacing: 1px;">Comitatus</h3>
+                    <span id="conta-membri-comitatus" style="font-weight: bold; color: #fff; font-size: 0.85em; max-width: 45px; display: inline-block; white-space: nowrap; overflow: hidden;">0 / 10</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 3px; background: rgba(0,0,0,0.3); padding: 2px 5px; border-radius: 3px; border: 1px solid #634b3a;">
+                        <label style="font-size: 0.5em; text-transform: uppercase; color: #d2b48c; font-weight: bold;">Costo:</label>
+                        <input type="text" id="costo-totale-comitatus" value="0" readonly style="width: 40px; background: #eee; border: none; border-radius: 2px; text-align: center; font-weight: bold; font-size: 0.75em; color: #333;">
+                    </div>
+                    <button onclick="resetComitatus()" style="width: 18px; height: 18px; border-radius: 50%; background: #a02020; color: white; border: none; cursor: pointer; font-size: 10px;">X</button>
+                </div>
+            </div>
+            <div id="lista-membri-comitatus" style="display: flex; flex-direction: column; gap: 6px;"></div>
+        </div>
+    </div>
+    <!-- PANNELLO OPZIONI FAZIONE -->
+<div id="opzioni-fazione-panel" class="opzioni-fazione-container">
+    <div class="opzioni-etichetta">
+        <span>O</span><span>P</span><span>Z</span><span>I</span><span>O</span><span>N</span><span>I</span>
+    </div>
+    <div class="opzioni-contenuto" id="opzioni-contenuto"></div>
+    <div id="contatori-clann" class="contatori-clann-wrapper" style="display:none;">
+        <div class="contatori-colonna" id="contatori-colonna-1"></div>
+        <div class="contatori-colonna" id="contatori-colonna-2"></div>
+    </div>
+    <div class="pannello-dx">
+        <div class="box-regole">
+            <div class="box-titolo">Regole di Fazione</div>
+            <div id="regole-fazione-contenuto"></div>
+        </div>
+        <div class="box-rivalita">
+            <div class="box-titolo">Rivalità</div>
+            <div id="rivalita-contenuto"></div>
+        </div>
+    </div>
+</div>
+<!-- POPUP CLANN -->
+<div id="popup-clann-overlay" class="popup-overlay">
+    <div class="popup-clann">
+        <h3>Seleziona Clann</h3>
+        <div id="griglia-clann" class="griglia-clann"></div>
+        <button class="btn-chiudi-popup" onclick="chiudiPopupClann()">Conferma</button>
+    </div>
+</div>
+
+<script>
+// ==================== VARIABILI GLOBALI ====================
+const membriP = DB_GIOCO.comitatus;
+const schemiDB = DB_GIOCO.schemi;
+const fasceDB = DB_GIOCO.fascia.tipi;
+const abilitaDB = DB_GIOCO.abilita || {};
+
+let fazioneScelta = "Roma";
+let schemiScelti = ["", "", "", ""];
+let fasciaScelta = 0;
+let clannSelezionati = [];
+let incantiScelti = ["", "", ""];
+let rosaScelta = new Array(18).fill(null).map(() => ({
+    nome: null,
+    tipo: "Pos.",
+    tipoPanchina: "",
+    abilitaScelta: "",
+    costoAb: 0,
+    isCapitano: false
+}));
+
+// ==================== FUNZIONI ====================
+function aggiornaTitoloSquadra() {
+    const nome = document.getElementById("team-name").value;
+    document.getElementById("team-title-display").innerText = nome || "SQUADRA SENZA NOME";
+}
+
+function creaLinea(testo) {
+    const div = document.createElement("div");
+    div.className = "linea-reparto-container";
+    div.innerHTML = `<span class="testo-reparto">${testo}</span>`;
+    return div;
+}
+
+function resetComitatus() {
+    if (confirm("Vuoi azzerare tutti i membri del Comitatus?")) {
+        [...membriP.sempre, ...membriP.torneo].forEach(m => {
+            m.stato = (m.tipo === "toggle") ? false : 0;
+        });
+        membriP.effimeri.forEach(e => e.stato = false);
+        schemiScelti = ["", "", "", ""];
+        fasciaScelta = 0;
+        incantiScelti = ["", "", ""];
+        disegnaIconeComitatus();
+        aggiornaValidazione();
+    }
+}
+
+function resetSquadra() {
+    if (confirm("Vuoi resettare l'intera squadra?")) {
+        rosaScelta = new Array(18).fill(null).map(() => ({
+            nome: null,
+            tipo: "Pos.",
+            tipoPanchina: "",
+            abilitaScelta: "",
+            costoAb: 0,
+            isCapitano: false
+        }));
+        [...membriP.sempre, ...membriP.torneo].forEach(m => {
+            m.stato = (m.tipo === "toggle") ? false : 0;
+        });
+        membriP.effimeri.forEach(e => e.stato = false);
+        schemiScelti = ["", "", "", ""];
+        fasciaScelta = 0;
+        incantiScelti = ["", "", ""];
+        aggiornaTutto();
+        disegnaIconeComitatus();
+    }
+}
+
+function cambiaFazione() {
+    fazioneScelta = document.getElementById("fazione-select").value;
+    document.getElementById("body-fazione").className = "fazione-" + fazioneScelta;
+    const logoImg = document.getElementById("logo-fazione-titolo");
+    if (logoImg) {
+        logoImg.src = DB_GIOCO.fazioni[fazioneScelta].logo;
+    }
+    rosaScelta = new Array(18).fill(null).map(() => ({
+        nome: null,
+        tipo: "Pos.",
+        tipoPanchina: "",
+        abilitaScelta: "",
+        costoAb: 0,
+        isCapitano: false
+    }));
+    membriP.sempre.forEach(m => {
+        if (m.id === "capoultras") {
+            m.stato = 1;
+        } else if (m.tipo === "toggle") {
+            m.stato = false;
+        } else {
+            m.stato = 0;
+        }
+    });
+    membriP.torneo.forEach(m => {
+        m.stato = (m.tipo === "toggle") ? false : 0;
+    });
+    membriP.effimeri.forEach(e => e.stato = false);
+    schemiScelti = ["", "", "", ""];
+    fasciaScelta = 0;
+    incantiScelti = ["", "", ""];
+    aggiornaTutto();
+    disegnaIconeComitatus();
+    aggiornaTitoloSquadra();
+    aggiornaPannelloOpzioni();
+    document.getElementById("totale-animus").innerText = "0";
+}
+
+function selezionaPlayer(index, nome) {
+    rosaScelta[index].nome = nome || null;
+    rosaScelta[index].abilitaScelta = "";
+    rosaScelta[index].costoAb = 0;
+    aggiornaTutto();
+    if (nome === "Belisario" && fazioneScelta === "Bizantium") {
+        rosaScelta.forEach(s => s.isCapitano = false);
+        rosaScelta[index].isCapitano = true;
+        aggiornaTutto();
+    }
+    if (nome === "Clearco di Sparta" && fazioneScelta === "Persepolis") {
+        rosaScelta.forEach(s => s.isCapitano = false);
+        rosaScelta[index].isCapitano = true;
+        aggiornaTutto();
+    }
+    if (nome === "Smenkhara" && fazioneScelta === "Alexandria") {
+        rosaScelta.forEach(s => s.isCapitano = false);
+        rosaScelta[index].isCapitano = true;
+        aggiornaTutto();
+    }
+    aggiornaContatoriClann();
+    if (typeof aggiornaVocazioneRoma === 'function') aggiornaVocazioneRoma();
+}
+
+function resetSlot(i) {
+    rosaScelta[i] = {
+        nome: null,
+        tipo: "Pos.",
+        tipoPanchina: "",
+        abilitaScelta: "",
+        costoAb: 0,
+        isCapitano: false
+    };
+    aggiornaTutto();
+    aggiornaContatoriClann();
+    if (typeof aggiornaVocazioneRoma === 'function') aggiornaVocazioneRoma();
+}
+
+function cambiaTipoPanchina(i, tipo) {
+    rosaScelta[i].tipoPanchina = tipo;
+    rosaScelta[i].abilitaScelta = "";
+    rosaScelta[i].costoAb = 0;
+    aggiornaTutto();
+}
+
+function cambiaAbilita(index, abilitaNome) {
+    let costo = 0;
+    const slot = rosaScelta[index];
+    if (!slot.nome) return;
+    
+    const faz = document.getElementById("fazione-select").value;
+    const mercAttivi = document.getElementById("abilita-mercenari").checked;
+    const soldato = [...database[faz], ...(mercAttivi ? database.Mercenari : [])].find(s => s.nome === slot.nome);
+    
+    if (!soldato) return;
+    if (faz === "Kattegat" && soldato?.nome === "Jeda e Isùlfr") return;
+    const rango = soldato.rango;
+    let tipoAbilita = null;
+    
+    if (rango === "B") {
+        tipoAbilita = "Habilitas";
+    } else if (rango === "V" || rango === "E") {
+        tipoAbilita = "Ingenium";
+    }
+    
+    if (tipoAbilita && abilitaDB[tipoAbilita]) {
+        const tutte = [];
+        
+        if (abilitaDB[tipoAbilita].Tutti) tutte.push(...abilitaDB[tipoAbilita].Tutti);
+        if (abilitaDB[tipoAbilita].Portiere) tutte.push(...abilitaDB[tipoAbilita].Portiere);
+        if (abilitaDB[tipoAbilita].Difensore) tutte.push(...abilitaDB[tipoAbilita].Difensore);
+        if (abilitaDB[tipoAbilita].Centrocampista) tutte.push(...abilitaDB[tipoAbilita].Centrocampista);
+        if (abilitaDB[tipoAbilita].Attaccante) tutte.push(...abilitaDB[tipoAbilita].Attaccante);
+        
+        if (tipoAbilita === "Ingenium" && typeof OPZIONI_FAZIONE !== 'undefined' && OPZIONI_FAZIONE[faz] && OPZIONI_FAZIONE[faz].ingeniumEsclusivi) {
+            const esclusivi = OPZIONI_FAZIONE[faz].ingeniumEsclusivi;
+            if (esclusivi.Tutti) tutte.push(...esclusivi.Tutti);
+            if (esclusivi.Portiere) tutte.push(...esclusivi.Portiere);
+            if (esclusivi.Difensore) tutte.push(...esclusivi.Difensore);
+            if (esclusivi.Centrocampista) tutte.push(...esclusivi.Centrocampista);
+            if (esclusivi.Attaccante) tutte.push(...esclusivi.Attaccante);
+        }
+        
+        const trovato = tutte.find(a => a.nome === abilitaNome);
+        if (trovato) costo = trovato.costo;
+    }
+    
+    rosaScelta[index].abilitaScelta = abilitaNome;
+    rosaScelta[index].costoAb = costo;
+    aggiornaTutto();
+}
+
+function selezionaCapitano(i) {
+    rosaScelta.forEach(s => s.isCapitano = false);
+    rosaScelta[i].isCapitano = true;
+    aggiornaTutto();
+}
+
+function aggiornaTutto() {
+    const datiF = DB_GIOCO.fazioni[fazioneScelta];
+    document.documentElement.style.setProperty("--primary", datiF.colore);
+    const container = document.getElementById("slots-container");
+    container.innerHTML = "";
+    const faz = document.getElementById("fazione-select").value;
+    const modulo = document.getElementById("modulo-select").value.split("-").map(Number);
+    const fineD = 1 + modulo[0];
+    const fineC = fineD + modulo[1];
+     const mercAttivi = document.getElementById("abilita-mercenari").checked && 
+        !(faz === "Roma" && rosaScelta.some(s => s.nome === "Lucius"));
+    let conteggiFazione = { B: 0, V: 0, E: 0, S: 0, L: 0 };
+    rosaScelta.forEach(r => {
+        if (r.nome) {
+            const u = database[fazioneScelta].find(x => x.nome === r.nome);
+            if (u && (conteggiFazione[u.rango] !== undefined || u.rango === "L")) {
+                if (faz === "Alexandria" && u.nome === "Mummia" && rosaScelta.some(s => s.nome === "Smenkhara")) {
+                    conteggiFazione.B++;
+                } else if (u.rango === "L") {
+                    conteggiFazione.L++;
+                } else {
+                    conteggiFazione[u.rango]++;
+                }
+            }
+        }
+    });
+    
+    let nomiSbloccati = [];
+    if (faz === "Enclaves Celtiche" && typeof OPZIONI_FAZIONE !== 'undefined' && OPZIONI_FAZIONE[faz] && OPZIONI_FAZIONE[faz].clann) {
+        nomiSbloccati.push("Rix");
+        clannSelezionati.forEach(idx => {
+            const clann = OPZIONI_FAZIONE[faz].clann[idx];
+            clann.membri.forEach(n => {
+                if (!nomiSbloccati.includes(n)) nomiSbloccati.push(n);
+            });
+        });
+    }
+    
+    for (let i = 1; i <= 18; i++) {
+        if (i === 2) container.appendChild(creaLinea("Difesa"));
+        if (i === fineD + 1 && i <= 11) container.appendChild(creaLinea("Centrocampo"));
+        if (i === fineC + 1 && i <= 11) container.appendChild(creaLinea("Attacco"));
+        if (i === 12) {
+            container.appendChild(creaLinea("Panchina"));
+        }
+        
+        const rEl = document.createElement("div");
+        rEl.className = "slot-riga" + (i >= 12 ? " panchina" : "");
+        const slot = rosaScelta[i - 1];
+        let soldato = [...database[faz], ...(mercAttivi ? database.Mercenari : []), ...(database.Speciali || [])].find(s => s.nome === slot.nome);
+        let rango = soldato?.rango || "";
+        let labelRango = rango;
+        if (rango === "M") {
+            if (faz === "Persepolis" && soldato?.nome === "Oplita" && rosaScelta.some(s => s.nome === "Clearco di Sparta")) {
+                labelRango = "M1";
+            } else if (soldato?.pesoM > 1) {
+                labelRango = "M" + soldato.pesoM;
+            }
+        }
+        if (faz === "Alexandria" && soldato?.nome === "Mummia" && rosaScelta.some(s => s.nome === "Smenkhara")) {
+            labelRango = "B";
+        }
+
+        let costoBase = soldato?.costo || 0;
+        let costoExtra = 0;
+        const stats = soldato?.stats || ["", "", "", "", "", ""];
+        let statMod = [...stats];
+        if (slot.isCapitano && faz === "Carthagine" && rango === "B") {
+            costoExtra = 400;
+            const statA = parseInt(statMod[4]) || 0;
+            const statAn = parseInt(statMod[5]) || 0;
+            statMod[4] = statA + 1;
+            statMod[5] = statAn + 2;
+        }
+        if (faz === "Roma" && i <= 11 && soldato?.nome === "Legionario") {
+            const haLucius = rosaScelta.some(s => s.nome === "Lucius");
+            if (haLucius) {
+                statMod[5] = (parseInt(statMod[5]) || 0) + 1;
+            }
+        }
+        if (slot.abilitaScelta === "Infaticabile") {
+            statMod[5] = (parseInt(statMod[5]) || 0) + 2;
+        }
+        let costo = costoBase + costoExtra;
+        
+        // Select Giocatore
+        let selectHTML = `<select class="select-calciatore" style="width:${i >= 12 ? 'var(--larghezza-giocatore-panchina)' : 'var(--larghezza-giocatore-titolari)'}" onchange="selezionaPlayer(${i-1}, this.value)"><option value="">-- Seleziona --</option>`;
+            selectHTML += `<optgroup label="${fazioneScelta}">`;
+        database[fazioneScelta].forEach(u => {
+            if (faz === "Roma" && u.nome === "Centurione" && slot.nome !== "Centurione") return;
+            let disabled = false;
+            if (u.regole && u.regole.includes("Personaggio")) {
+                const giaPreso = rosaScelta.some(s => s.nome === u.nome);
+                if (giaPreso && slot.nome !== u.nome) disabled = true;
+            }
+            if (faz === "Carthagine" && u.nome === "Bimil") {
+                const haAzrul = rosaScelta.some(s => s.nome === "Azrul");
+                if (!haAzrul && slot.nome !== "Bimil") disabled = true;
+            }
+            if (faz === "Enclaves Celtiche") {
+                if (u.nome === "Rix") {
+                } else if (!nomiSbloccati.includes(u.nome)) {
+                    disabled = true;
+                } else {
+                    const presi = rosaScelta.filter(s => s.nome === u.nome).length;
+                    let disponibili = 0;
+                    clannSelezionati.forEach(idx => {
+                        const clann = OPZIONI_FAZIONE[faz].clann[idx];
+                        clann.membri.forEach(n => {
+                            if (n === u.nome) disponibili++;
+                        });
+                    });
+                    if (presi >= disponibili && slot.nome !== u.nome) {
+                        disabled = true;
+                    }
+                }
+            }
+            if (faz === "Roma") {
+                const haLucius = rosaScelta.some(s => s.nome === "Lucius");
+                if (haLucius && u.nome !== "Legionario" && u.nome !== "Centurione" && u.nome !== "Lucius" && u.nome !== "Senatore") {
+                    if (slot.nome !== u.nome) disabled = true;
+                }
+            }
+            if (faz === "Roma") {
+                const haLucius = rosaScelta.some(s => s.nome === "Lucius");
+                if (haLucius && u.rango === "M") {
+                    if (slot.nome !== u.nome) disabled = true;
+                }
+            }
+            if (slot.nome !== u.nome && !disabled) {
+                if (faz === "Enclaves Celtiche") {
+                    if (u.rango === "V" && conteggiFazione.V >= Math.floor(conteggiFazione.B * datiF.limiti.maxV_ratio)) disabled = true;
+                    if (u.rango === "E" && conteggiFazione.E >= Math.floor(conteggiFazione.B * datiF.limiti.maxE_ratio)) disabled = true;
+                    if (u.rango === "S" && conteggiFazione.S >= datiF.limiti.maxS) disabled = true;
+                } else {
+                    if (u.rango === "V" && conteggiFazione.V >= Math.floor(conteggiFazione.B * datiF.limiti.maxV_ratio)) disabled = true;
+                    if (u.rango === "E" && conteggiFazione.E >= Math.floor(conteggiFazione.B * datiF.limiti.maxE_ratio)) disabled = true;
+                    if (u.rango === "S" && conteggiFazione.S >= datiF.limiti.maxS) disabled = true;
+                    if (u.rango === "L" && conteggiFazione.L >= (datiF.limiti.maxL_peso || 2)) disabled = true;
+                    if (u.rango === "L" && conteggiFazione.L >= (datiF.limiti.maxL_peso || 2)) {
+                        if (!(faz === "Alexandria" && u.nome === "Mummia" && rosaScelta.some(s => s.nome === "Smenkhara"))) {
+                            disabled = true;
+                        }
+                    }
+                }
+            }
+            let rangoMostrato = u.rango;
+            if (faz === "Alexandria" && u.nome === "Mummia" && rosaScelta.some(s => s.nome === "Smenkhara")) {
+                rangoMostrato = "B";
+            }
+            selectHTML += `<option value="${u.nome}" ${slot.nome === u.nome ? "selected" : ""} ${disabled ? 'disabled style="color:red;"' : ''}>${u.nome} (${rangoMostrato})</option>`;
+        });
+        selectHTML += `</optgroup>`;
+        
+        // Speciali (Campionato)
+        const tipoCompetizione = document.getElementById("tipo-competizione").value;
+        if (tipoCompetizione === "Campionato" && typeof database.Speciali !== 'undefined') {
+            selectHTML += `<optgroup label="Speciale">`;
+            database.Speciali.forEach(m => {
+                const num = rosaScelta.filter(r => r.nome === m.nome).length;
+                const esaurito = num >= m.max && slot.nome !== m.nome;
+                selectHTML += `<option value="${m.nome}" ${slot.nome === m.nome ? "selected" : ""} ${esaurito ? 'disabled style="color:red;"' : ''}>${m.nome} (${m.rango})</option>`;
+            });
+            selectHTML += `</optgroup>`;
+        }
+
+        if (mercAttivi) {
+            selectHTML += `<optgroup label="Mercenari">`;
+            database.Mercenari.forEach(m => {
+                let num = rosaScelta.filter(r => r.nome === m.nome).length;
+                let maxMerc = m.max;
+                let peso = m.pesoM;
+                
+                if (faz === "Persepolis" && m.nome === "Oplita" && rosaScelta.some(s => s.nome === "Clearco di Sparta")) {
+                    maxMerc = 3;
+                    peso = 1;
+                }
+                
+                let pesoAttuale = 0;
+                rosaScelta.forEach(s => {
+                    if (!s.nome) return;
+                    const merc = database.Mercenari.find(mm => mm.nome === s.nome);
+                    if (merc) {
+                        if (faz === "Persepolis" && merc.nome === "Oplita" && rosaScelta.some(s => s.nome === "Clearco di Sparta")) {
+                            pesoAttuale += 1;
+                        } else {
+                            pesoAttuale += merc.pesoM || 0;
+                        }
+                    }
+                });
+                
+                let superaLimite = false;
+                if (slot.nome !== m.nome) {
+                    const pesoDopo = pesoAttuale + peso;
+                    if (pesoDopo > datiF.limiti.maxM_peso) superaLimite = true;
+                }
+                
+                const esaurito = num >= maxMerc && slot.nome !== m.nome;
+                const disMerc = esaurito || superaLimite;
+                
+                selectHTML += `<option value="${m.nome}" ${slot.nome === m.nome ? "selected" : ""} ${disMerc ? 'disabled style="color:red;"' : ''}>${m.nome} (M${peso})</option>`;
+            });
+            selectHTML += `</optgroup>`;
+        }
+        selectHTML += `</select>`;
+        
+        // Ruolo Panchina (P/D/C/A)
+        let ruoloPanchinaHTML = "";
+        if (i >= 12 && i <= 18) {
+            ruoloPanchinaHTML = `<select class="ruolo-panchina-select" onchange="cambiaTipoPanchina(${i-1}, this.value)"><option value="" ${slot.tipoPanchina === "" ? "selected" : ""}>-</option><option value="P" ${slot.tipoPanchina === "P" ? "selected" : ""}>P</option><option value="D" ${slot.tipoPanchina === "D" ? "selected" : ""}>D</option><option value="C" ${slot.tipoPanchina === "C" ? "selected" : ""}>C</option><option value="A" ${slot.tipoPanchina === "A" ? "selected" : ""}>A</option></select>`;
+        }
+        
+        // Regole
+        let regola = soldato?.regole || "";
+        if (slot.isCapitano && faz === "Carthagine" && rango === "B") {
+            regola = "Capitano - Primo dei Sacri" + (regola ? " - " + regola : "");
+        } else if (slot.isCapitano) {
+            regola = "Capitano" + (regola ? " - " + regola : "");
+        }
+        
+        // Logica capitano
+        let primo11 = (i <= 11);
+        let pRango = soldato?.rango || "";
+        let puòEssereCap = false;
+
+        if (primo11 && typeof OPZIONI_FAZIONE !== 'undefined' && OPZIONI_FAZIONE[faz] && OPZIONI_FAZIONE[faz].puoEssereCapitano) {
+            puòEssereCap = OPZIONI_FAZIONE[faz].puoEssereCapitano(soldato, rosaScelta, database, faz, i);
+        } else if (primo11) {
+            let gradoMax = "B";
+            for (let j = 0; j < 11; j++) {
+                const s = [...database[faz], ...database.Mercenari, ...(database.Speciali || [])].find(x => x.nome === rosaScelta[j].nome);
+                if (s) {
+                    if (s.rango === "E") gradoMax = "E";
+                    else if (s.rango === "V" && gradoMax !== "E") gradoMax = "V";
+                }
+            }
+            puòEssereCap = pRango === gradoMax && !["S", "M", "L"].includes(pRango);
+        }
+        if (faz === "Bizantium" && soldato?.nome === "Belisario") {
+            puòEssereCap = true;
+            if (!slot.isCapitano) slot.isCapitano = true;
+        }
+        if (faz === "Persepolis" && soldato?.nome === "Clearco di Sparta") {
+            puòEssereCap = true;
+            if (!slot.isCapitano) slot.isCapitano = true;
+        }
+        if (faz === "Alexandria" && soldato?.nome === "Smenkhara") {
+            puòEssereCap = true;
+            if (!slot.isCapitano) slot.isCapitano = true;
+        }
+         if (soldato?.nome === "Schiavo") {
+            puòEssereCap = false;
+        }
+
+        // Abilità
+        let abilHTML = `<option value="">-- Seleziona Abilità --</option>`;
+        let puòAvereAb = ["B", "V", "E"].includes(rango) || (faz === "Kattegat" && soldato?.nome === "Jeda e Isùlfr");
+        let tipoAbilita = null;
+        let soloIsulfr = (faz === "Kattegat" && soldato?.nome === "Jeda e Isùlfr");
+
+        if (rango === "B") {
+            tipoAbilita = "Habilitas";
+        } else if (rango === "V" || rango === "E") {
+            tipoAbilita = "Ingenium";
+        } else if (soloIsulfr) {
+            tipoAbilita = "Ingenium";
+        }
+
+        if (soloIsulfr) {
+            abilHTML = `<option value="Isùlfr" selected>Isùlfr: M(+3) P(n.a.) T(-2) F(+1) An(0)</option>`;
+            slot.abilitaScelta = "Isùlfr";
+            slot.costoAb = 0;
+        } else if (puòAvereAb && tipoAbilita && abilitaDB && abilitaDB[tipoAbilita]) {
+            const maxCount = tipoAbilita === "Habilitas" ? 2 : 1;
+            
+            let reparto = "";
+            if (i === 1) {
+                reparto = "Portiere";
+            } else if (i <= fineD) {
+                reparto = "Difensore";
+            } else if (i <= fineC) {
+                reparto = "Centrocampista";
+            } else if (i <= 11) {
+                reparto = "Attaccante";
+            } else {
+                const tp = slot.tipoPanchina;
+                if (tp === "P") reparto = "Portiere";
+                else if (tp === "D") reparto = "Difensore";
+                else if (tp === "C") reparto = "Centrocampista";
+                else if (tp === "A") reparto = "Attaccante";
+            }
+            
+            function aggiungiOpzioniAbilita(listaAbilita, maxOverride) {
+                listaAbilita.forEach(a => {
+                    if (a.nome === "Isùlfr" && !(faz === "Kattegat" && soldato?.nome === "Jeda e Isùlfr")) return;
+                    if (a.soloRango && rango !== a.soloRango) return;
+                    const limite = a.max || maxOverride;
+                    const count = rosaScelta.filter(r => r.abilitaScelta === a.nome).length;
+                    const dis = (count >= limite && slot.abilitaScelta !== a.nome);
+                    const prefisso = tipoAbilita === "Habilitas" ? "(H) " : "(I) ";
+                    abilHTML += `<option value="${a.nome}" ${slot.abilitaScelta === a.nome ? "selected" : ""} ${dis ? 'disabled style="color:red;"' : ''}>${prefisso}${a.nome}: ${a.desc}</option>`;
+                });
+            }
+
+            if (abilitaDB[tipoAbilita].Tutti) {
+                aggiungiOpzioniAbilita(abilitaDB[tipoAbilita].Tutti, maxCount);
+            }
+
+            if (abilitaDB[tipoAbilita][reparto]) {
+                aggiungiOpzioniAbilita(abilitaDB[tipoAbilita][reparto], maxCount);
+            }
+
+            if (tipoAbilita === "Ingenium" && typeof OPZIONI_FAZIONE !== 'undefined' && OPZIONI_FAZIONE[faz] && OPZIONI_FAZIONE[faz].ingeniumEsclusivi) {
+                const esclusivi = OPZIONI_FAZIONE[faz].ingeniumEsclusivi;
+                if (esclusivi.Tutti) {
+                    aggiungiOpzioniAbilita(esclusivi.Tutti, maxCount);
+                }
+                if (esclusivi[reparto]) {
+                    aggiungiOpzioniAbilita(esclusivi[reparto], maxCount);
+                }
+            }
+        }
+        if (faz === "Kattegat" && soldato?.nome === "Jeda e Isùlfr") {
+            slot.abilitaScelta = "Isùlfr";
+            slot.costoAb = 0;
+        }
+        
+        // COSTRUZIONE RIGA
+        rEl.innerHTML = `
+            <div class="numero-cerchio">${i}</div>
+            ${ruoloPanchinaHTML}
+            ${selectHTML}
+            <input type="text" class="costo-box" value="${costo}" readonly>
+            <div class="rango-display">${labelRango}</div>
+            <button class="btn-reset" onclick="resetSlot(${i-1})">X</button>
+            <div class="stat-riga-container">
+                ${statMod.map((s, idx) => {
+                    const isMod = (idx === 4 || idx === 5) && costoExtra > 0;
+                    const isInfaticabile = idx === 5 && slot.abilitaScelta === "Infaticabile";
+                    return `<div class="stat-riga-box" style="${isMod ? 'color: red; font-weight: bold;' : ''}">${isInfaticabile ? '(' + s + ')' : s}</div>`;
+                }).join('')}
+            </div>
+            <div class="capitano-radio-container">
+                <input type="radio" name="capitano-team" ${slot.isCapitano ? "checked" : ""} ${!puòEssereCap || (faz === "Bizantium" && rosaScelta.some(s => s.nome === "Belisario") && soldato?.nome !== "Belisario") || (faz === "Persepolis" && rosaScelta.some(s => s.nome === "Clearco di Sparta") && soldato?.nome !== "Clearco di Sparta") || (faz === "Alexandria" && rosaScelta.some(s => s.nome === "Smenkhara") && soldato?.nome !== "Smenkhara") ? "disabled" : ""} onchange="selezionaCapitano(${i-1})" style="accent-color:var(--primary); width:18px; height:18px;">
+            </div>
+            <div class="regole-box">${regola}</div>
+            <select class="abilita-select" onchange="cambiaAbilita(${i-1}, this.value)" ${puòAvereAb && !soloIsulfr ? "" : "disabled"} style="${soloIsulfr ? 'color: black; opacity: 1;' : ''}">
+                ${abilHTML}
+            </select>
+            <input type="text" class="costo-box" value="${slot.costoAb}" readonly>
+        `;
+        container.appendChild(rEl);
+    }
+    aggiornaValidazione();
+    disegnaIconeComitatus();
+}
+
+function aggiornaPannelliDestra() {
+    const faz = fazioneScelta;
+    
+    const regoleDiv = document.getElementById("regole-fazione-contenuto");
+    if (regoleDiv && OPZIONI_FAZIONE[faz] && OPZIONI_FAZIONE[faz].regoleFazione) {
+        regoleDiv.innerHTML = OPZIONI_FAZIONE[faz].regoleFazione.map(r => `<div>${r}</div>`).join('');
+    } else if (regoleDiv) {
+        regoleDiv.innerHTML = '';
+    }
+    
+    const rivalitaDiv = document.getElementById("rivalita-contenuto");
+    if (rivalitaDiv && OPZIONI_FAZIONE[faz] && OPZIONI_FAZIONE[faz].rivalita) {
+        rivalitaDiv.innerHTML = OPZIONI_FAZIONE[faz].rivalita.map(r => `<span>${r}</span>`).join('');
+        rivalitaDiv.style.display = 'flex';
+        rivalitaDiv.style.gap = '5px';
+    } else if (rivalitaDiv) {
+        rivalitaDiv.innerHTML = '';
+    }
+}
+
+function aggiornaContatoriComitatus() {
+    let n = 0, c = 0;
+    const icone = [...membriP.sempre, ...membriP.torneo];
+    icone.forEach(m => {
+        if (m.tipo === "toggle") {
+            if (m.stato === true) { n++; c += (m.costo || 0); }
+        } else if (m.stato > 0) {
+            n += (m.moltiplicaPosti ? m.stato : 1);
+            if (m.stato === 1) c += (m.c1 || 0);
+            else if (m.stato === 2) c += (m.c2 || 0);
+            else if (m.stato === 3) c += (m.c3 || 0);
+        }
+    });
+    membriP.effimeri.forEach(e => { if (e.stato === true) c += (e.costo || 0); });
+    c += fasceDB[fasciaScelta].costo;
+    document.getElementById("conta-membri-comitatus").innerText = n + " / 10";
+    document.getElementById("costo-totale-comitatus").value = c;
+    return c;
+}
+
+function aggiornaValidazione() {
+    const faz = fazioneScelta;
+    const budgetMax = parseInt(document.getElementById("max-budget").value) || 30000;
+    let spesa = aggiornaContatoriComitatus();
+    if (OPZIONI_FAZIONE[faz] && OPZIONI_FAZIONE[faz].clann) {
+        clannSelezionati.forEach(idx => {
+            spesa += OPZIONI_FAZIONE[faz].clann[idx].costo;
+        });
+    }
+    let animus = 0;
+    let cB = 0, cS = 0, cV = 0, cE = 0, cL = 0, pesoM = 0, pesoL = 0;
+    rosaScelta.forEach((s, idx) => {
+        if (!s.nome) return;
+        const unit = [...database[faz], ...database.Mercenari, ...(database.Speciali || [])].find(x => x.nome === s.nome);
+        if (!unit) return;
+        if (idx < 11 && unit.stats && unit.stats[5] !== "/") {
+            animus += parseInt(unit.stats[5]) || 0;
+        }
+        if (s.abilitaScelta === "Infaticabile") {
+            animus += 2;
+        }
+        let costoUnit = unit.costo;
+        if (s.isCapitano && faz === "Carthagine" && unit.rango === "B") {
+            costoUnit += 400;
+        }
+        spesa += costoUnit + s.costoAb;
+        if (unit.rango === "B") cB++;
+        if (unit.rango === "S") cS++;
+        if (unit.rango === "V") cV++;
+        if (unit.rango === "E") cE++;
+        if (unit.rango === "L") {
+            if (faz === "Alexandria" && unit.nome === "Mummia" && rosaScelta.some(s => s.nome === "Smenkhara")) {
+                cB++;
+            } else {
+                cL++;
+                pesoL += unit.pesoL || 0;
+            }
+        }
+        if (unit.rango === "M") {
+            if (faz === "Persepolis" && unit.nome === "Oplita" && rosaScelta.some(s => s.nome === "Clearco di Sparta")) {
+                pesoM += 1;
+            } else {
+                pesoM += unit.pesoM || 0;
+            }
+        }
+        if (faz === "Alexandria" && window.marchiScelti && window.marchiScelti[idx] && window.marchiScelti[idx].attivo) {
+            const scelta = window.marchiScelti[idx].scelta;
+            if (scelta === 'Amon-Ra') spesa += 350;
+            if (scelta === 'Anubi') spesa += 400;
+            if (scelta === 'Iside') spesa += 400;
+        }
+        if (idx < 11 && s.isCapitano && faz === "Carthagine" && unit.rango === "B") {
+            animus += 2;
+        }
+        if (faz === "Carthagine" && window.maschereScelte && window.maschereScelte[idx] && window.maschereScelte[idx].attivo) {
+            spesa += 385;
+        }
+    });
+    document.getElementById("totale-animus").innerText = animus;
+    
+    let puntiFazione = DB_GIOCO.fazioni[faz].puntiFazione || 0;
+    if (faz === "Alexandria" && window.marchiScelti) {
+        let contaAmonRa = 0;
+        Object.values(window.marchiScelti).forEach(m => {
+            if (m.attivo && m.scelta === 'Amon-Ra') contaAmonRa++;
+        });
+        if (contaAmonRa === 1) puntiFazione += 1;
+        if (contaAmonRa >= 2) puntiFazione += 3;
+    }
+    document.getElementById("totale-punti-fazione").innerText = puntiFazione;
+    
+    const lim = DB_GIOCO.fazioni[faz].limiti;
+    const maxV = Math.floor(cB * lim.maxV_ratio);
+    const maxE = Math.floor(cB * lim.maxE_ratio);
+    const maxS = lim.maxS;
+    const maxM = lim.maxM_peso;
+    const maxL = lim.maxL_peso || 2;
+    document.getElementById("validation-panel").innerHTML = `
+    <div class="rule-badge ${spesa <= budgetMax ? 'rule-ok' : 'rule-err'}">Budget Residuo: ${budgetMax - spesa}</div>
+    <div class="rule-badge ${cB >= lim.minB ? 'rule-ok' : 'rule-err'}">B (Min): ${cB}/${lim.minB}</div>
+    <div class="rule-badge ${cS <= maxS && cS >= (lim.minS || 0) ? 'rule-ok' : 'rule-err'}">S: ${cS}/${maxS}</div>
+    <div class="rule-badge ${cV <= maxV ? 'rule-ok' : 'rule-err'}">V: ${cV}/${maxV}</div>
+    <div class="rule-badge ${cE <= maxE ? 'rule-ok' : 'rule-err'}">E: ${cE}/${maxE}</div>
+    <div class="rule-badge ${pesoM <= maxM ? 'rule-ok' : 'rule-err'}">M: ${pesoM}/${maxM}</div>
+    <div class="rule-badge ${pesoL <= maxL ? 'rule-ok' : 'rule-err'}">L: ${pesoL}/${maxL}</div>
+`;
+}
+
+function creaIconaComitatus(m, abilitato, limiteRaggiunto) {
+    const wrap = document.createElement("div");
+    wrap.className = "wrapper-icona";
+    
+    if (m.id === "magister") {
+        abilitato = false;
+        wrap.style.opacity = "0.4";
+        wrap.style.cursor = "not-allowed";
+    }
+    
+    if (!abilitato) wrap.classList.add("disabilitato");
+    let file = "Immagini/" + m.nome + ".png";
+    if (m.id === "capoultras" && m.stato > 0) file = "Immagini/Capo Ultras " + m.stato + ".png";
+    const attivo = (m.tipo === "toggle" ? m.stato : m.stato > 0);
+    if (limiteRaggiunto && !attivo) {
+        abilitato = false;
+        wrap.classList.add("disabilitato");
+    }
+    if (attivo) wrap.classList.add("attiva");
+    let label = "";
+    if (m.stato > 0) {
+        if (m.id === "p_forza") {
+            label = "For.";
+        } else if (m.id === "p_tecnica") {
+            label = "Tec.";
+        } else if (m.id === "p_velocita") {
+            label = "Vel.";
+        } else if (m.id === "p_armatura") {
+            label = "Arm.";
+        } else {
+            if (m.tipo === "toggle") {
+                label = "Sì";
+            } else {
+                label = m.label + m.stato;
+            }
+        }
+    }
+    wrap.title = m.nome + (m.costo ? " (" + m.costo + " c)" : "") + 
+             (m.c1 ? " - L1:" + m.c1 + " L2:" + m.c2 + " L3:" + m.c3 : "");
+    wrap.innerHTML = `<img src="${file}" class="icona-p"><div class="label-livello">${label}</div>`;
+    if (abilitato) {
+        wrap.onclick = () => {
+            if (m.tipo === "toggle") m.stato = !m.stato;
+            else {
+                if (m.id === "capoultras") {
+                    m.stato = (m.stato >= 3) ? 1 : m.stato + 1;
+                } else {
+                    m.stato = (m.stato + 1 > (m.max || 1)) ? 0 : m.stato + 1;
+                }
+            }
+            disegnaIconeComitatus();
+            aggiornaValidazione();
+        };
+    }
+    return wrap;
+}
+
+function creaRigaEffimero(e, abilitato) {
+    const div = document.createElement("div");
+    div.className = "riga-effimero";
+    div.title = e.nome + " (" + e.costo + " c)";
+    if (!abilitato) div.classList.add("disabilitato");
+    div.innerHTML = `<span>${e.nome} (E)</span><input type="checkbox" ${e.stato ? "checked" : ""} ${!abilitato ? "disabled" : ""}>`;
+    if (abilitato) {
+        div.onclick = () => {
+            e.stato = !e.stato;
+            disegnaIconeComitatus();
+            aggiornaValidazione();
+        };
+    }
+    return div;
+}
+
+function disegnaSezioneSchemi(container) {
+    let fonti = [];
+    rosaScelta.forEach((slot, idx) => {
+        if (!slot.nome) return;
+        const u = database[fazioneScelta].find(x => x.nome === slot.nome);
+        if (u && u.regole && u.regole.includes("Stratega") && !u.regole.includes("Sommo Stratega")) {
+            fonti.push({ label: idx + 1 });
+        }
+        if (u && u.regole && u.regole.includes("Sommo Stratega")) {
+            fonti.push({ label: idx + 1 });
+            fonti.push({ label: idx + 1 });
+        }
+    });
+    
+    const titolo = document.createElement("div");
+    titolo.className = "linea-torneo-container";
+    titolo.innerHTML = `<span class="testo-torneo">Schemi di Gioco</span>`;
+    container.appendChild(titolo);
+    
+    const div = document.createElement("div");
+    div.style.display = "flex";
+    div.style.flexDirection = "column";
+    div.style.gap = "4px";
+    
+    let schemiDisponibili = [...schemiDB];
+    if (typeof OPZIONI_FAZIONE !== 'undefined' && OPZIONI_FAZIONE[fazioneScelta] && OPZIONI_FAZIONE[fazioneScelta].schemiEsclusivi) {
+        schemiDisponibili = [...schemiDisponibili, ...OPZIONI_FAZIONE[fazioneScelta].schemiEsclusivi];
+    }
+    
+    for (let i = 0; i < 4; i++) {
+        const fonte = fonti[i];
+        const r = document.createElement("div");
+        r.className = "riga-schema";
+        const badge = fonte ? `<div class="label-schema-fonte">${fonte.label}</div>` : `<div class="label-schema-fonte" style="background:#555; opacity:0.4;">?</div>`;
+        let opts = "";
+        if (!fonte) {
+            opts = `<option value="">-- Bloccato --</option>`;
+        } else {
+            opts = `<option value="">-- Seleziona Schema --</option>`;
+            schemiDisponibili.forEach(nome => {
+                const sel = (schemiScelti[i] === nome) ? "selected" : "";
+                opts += `<option value="${nome}" ${sel}>${nome}</option>`;
+            });
+        }
+        r.innerHTML = `${badge}<select class="select-schema" ${!fonte ? "disabled" : ""} onchange="schemiScelti[${i}] = this.value;">${opts}</select>`;
+        div.appendChild(r);
+    }
+    container.appendChild(div);
+}
+
+function disegnaIconeComitatus() {
+    const area = document.getElementById("lista-membri-comitatus");
+    area.innerHTML = "";
+    const torneo = (document.getElementById("tipo-competizione").value === "Campionato");
+    const noFascia = fazioneScelta === "Enclaves Celtiche";
+    
+    const totale = [...membriP.sempre, ...membriP.torneo].reduce((tot, x) => {
+        if (x.tipo === "toggle") return tot + (x.stato ? 1 : 0);
+        if (x.moltiplicaPosti) return tot + x.stato;
+        return tot + (x.stato > 0 ? 1 : 0);
+    }, 0);
+    const limiteRaggiunto = totale >= 10;
+    
+    const divS = document.createElement("div");
+    divS.className = "griglia-icone";
+    membriP.sempre.forEach(m => divS.appendChild(creaIconaComitatus(m, true, limiteRaggiunto)));
+    area.appendChild(divS);
+    
+    const mer = membriP.effimeri.find(e => e.id === "meretrice");
+    if (mer) area.appendChild(creaRigaEffimero(mer, true));
+    
+    const titolo = document.createElement("div");
+    titolo.className = "linea-torneo-container";
+    titolo.innerHTML = `<span class="testo-torneo" style="${!torneo ? "opacity:0.4" : ""}">Membri Torneo</span>`;
+    area.appendChild(titolo);
+    
+    const divT = document.createElement("div");
+    divT.className = "griglia-icone";
+    membriP.torneo.forEach(m => divT.appendChild(creaIconaComitatus(m, torneo, limiteRaggiunto)));
+    area.appendChild(divT);
+    
+    const grid = document.createElement("div");
+    grid.className = "griglia-effimeri";
+    membriP.effimeri.filter(e => e.torneo).forEach(e => grid.appendChild(creaRigaEffimero(e, torneo)));
+    area.appendChild(grid);
+    
+    disegnaSezioneSchemi(area);
+    
+    if (!noFascia) {
+        const fasciaRow = document.createElement("div");
+        fasciaRow.className = "fascia-row";
+        
+        const fasciaTitle = document.createElement("span");
+        fasciaTitle.className = "fascia-title";
+        fasciaTitle.innerText = "Fascia del Capitano";
+        fasciaRow.appendChild(fasciaTitle);
+        
+        const btnContainer = document.createElement("div");
+        btnContainer.className = "fascia-buttons";
+        
+        for (let i = 0; i <= 3; i++) {
+            const btn = document.createElement("button");
+            btn.className = "fascia-btn" + (i === fasciaScelta ? " active" : "");
+            btn.textContent = i;
+            btn.onclick = function() {
+                fasciaScelta = i;
+                incantiScelti = ["", "", ""];
+                disegnaIconeComitatus();
+                aggiornaValidazione();
+            };
+            btnContainer.appendChild(btn);
+        }
+        fasciaRow.appendChild(btnContainer);
+        area.appendChild(fasciaRow);
+        
+        const fasciaInfo = document.createElement("div");
+        fasciaInfo.className = "fascia-info";
+        fasciaInfo.textContent = `${fasceDB[fasciaScelta].nome} (${fasceDB[fasciaScelta].costo} c)`;
+        area.appendChild(fasciaInfo);
+        
+        for (let s = 0; s < 3; s++) {
+            const incSel = document.createElement("select");
+            incSel.className = "select-schema";
+            incSel.style.marginTop = s === 0 ? "0" : "4px";
+            incSel.style.width = "100%";
+            
+            const slotAttivo = s < fasceDB[fasciaScelta].slot;
+            
+            let incantiDisponibili = [...DB_GIOCO.fascia.incanti];
+            if (typeof OPZIONI_FAZIONE !== 'undefined' && OPZIONI_FAZIONE[fazioneScelta] && OPZIONI_FAZIONE[fazioneScelta].incantiEsclusivi) {
+                incantiDisponibili = [...incantiDisponibili, ...OPZIONI_FAZIONE[fazioneScelta].incantiEsclusivi];
+            }
+            
+            let opts = `<option value="">-- Incanto ${s + 1} --</option>`;
+            incantiDisponibili.forEach(i => {
+                const nome = typeof i === 'string' ? i : i.nome;
+                const desc = typeof i === 'string' ? '' : ` - ${i.desc}`;
+                opts += `<option value="${nome}" ${incantiScelti[s] === nome ? "selected" : ""}>${nome}${desc}</option>`;
+            });
+            
+            incSel.innerHTML = opts;
+            
+            if (slotAttivo) {
+                incSel.disabled = false;
+                incSel.style.opacity = "1";
+                incSel.onchange = function () {
+                    incantiScelti[s] = this.value;
+                    aggiornaValidazione();
+                };
+            } else {
+                incSel.disabled = true;
+                incSel.style.opacity = "0.4";
+                incantiScelti[s] = "";
+            }
+            area.appendChild(incSel);
+        }
+    }
+}
+function aggiornaPannelloOpzioni() {
+    const contenitore = document.getElementById("opzioni-contenuto");
+    if (!contenitore) return;
+    
+    if (typeof OPZIONI_FAZIONE === 'undefined') {
+        contenitore.innerHTML = '';
+        return;
+    }
+    
+    const datiFazione = OPZIONI_FAZIONE[fazioneScelta];
+    if (!datiFazione) {
+        contenitore.innerHTML = '';
+        return;
+    }
+    
+    if (datiFazione.html && datiFazione.html.trim() !== '') {
+        contenitore.innerHTML = datiFazione.html;
+    } else {
+        contenitore.innerHTML = '';
+    }
+    
+    if (datiFazione.init && typeof datiFazione.init === 'function') {
+        setTimeout(function() {
+            datiFazione.init();
+        }, 100);
+    }
+    aggiornaContatoriClann();
+    aggiornaPannelliDestra();
+}
+
+function salvaSquadra() {
+    const nome = document.getElementById("team-name").value || "squadra";
+    const dati = {
+        nome,
+        fazione: fazioneScelta,
+        modulo: document.getElementById("modulo-select").value,
+        tipo: document.getElementById("tipo-competizione").value,
+        mercenari: document.getElementById("abilita-mercenari").checked,
+        rosa: rosaScelta,
+        schemiScelti,
+        fasciaScelta,
+        incantiScelti,
+        comitatus: membriP
+    };
+    const blob = new Blob([JSON.stringify(dati)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = nome + ".json";
+    a.click();
+}
+
+function caricaSquadra(ev) {
+    const reader = new FileReader();
+    reader.onload = e => {
+        const d = JSON.parse(e.target.result);
+        document.getElementById("team-name").value = d.nome;
+        document.getElementById("fazione-select").value = d.fazione;
+        document.getElementById("modulo-select").value = d.modulo;
+        document.getElementById("tipo-competizione").value = d.tipo;
+        document.getElementById("abilita-mercenari").checked = d.mercenari;
+        fazioneScelta = d.fazione;
+        rosaScelta = d.rosa;
+        schemiScelti = d.schemiScelti || ["", "", "", ""];
+        fasciaScelta = d.fasciaScelta || 0;
+        incantiScelti = d.incantiScelti || ["", "", ""];
+        Object.assign(membriP, d.comitatus);
+        aggiornaTitoloSquadra();
+        aggiornaTutto();
+        disegnaIconeComitatus();
+    };
+    reader.readAsText(ev.target.files[0]);
+}
+
+function esportaPDF() {
+    window.print();
+}
+
+function aggiornaContatoriClann() {
+    const col1 = document.getElementById("contatori-colonna-1");
+    const col2 = document.getElementById("contatori-colonna-2");
+    const container = document.getElementById("contatori-clann");
+    
+    const faz = fazioneScelta;
+    if (!OPZIONI_FAZIONE[faz] || !OPZIONI_FAZIONE[faz].clann) {
+        if (container) container.style.display = "none";
+        return;
+    }
+    
+    if (container) container.style.display = "flex";
+    
+    const contatori = {};
+    clannSelezionati.forEach(idx => {
+        const clann = OPZIONI_FAZIONE[faz].clann[idx];
+        clann.membri.forEach(nome => {
+            contatori[nome] = (contatori[nome] || 0) + 1;
+        });
+    });
+    
+    rosaScelta.forEach(slot => {
+        if (slot.nome && contatori[slot.nome] !== undefined) {
+            contatori[slot.nome]--;
+        }
+    });
+    
+    const colonna1Nomi = ["Fiann", "Ambactus", "Tràill", "Banshee"];
+    const colonna2Nomi = ["Bansidhe", "Geseat", "Tohrann", "Druido"];
+    
+    function creaRighe(nomi) {
+        return nomi.map(nome => {
+            const qta = contatori[nome] || 0;
+            const colore = qta > 0 ? 'color: green; font-weight: bold;' : '';
+            return `<div class="contatore-riga"><span style="${colore}">${nome}</span><div class="contatore-numero" style="${colore}">${qta}</div></div>`;
+        }).join('');
+    }
+    
+    if (col1) col1.innerHTML = creaRighe(colonna1Nomi);
+    if (col2) col2.innerHTML = creaRighe(colonna2Nomi);
+}
+
+function apriPopupClann() {
+    const overlay = document.getElementById("popup-clann-overlay");
+    if (!overlay) return;
+    
+    const faz = fazioneScelta;
+    if (!OPZIONI_FAZIONE[faz] || !OPZIONI_FAZIONE[faz].clann) return;
+    
+    const griglia = document.getElementById("griglia-clann");
+    griglia.innerHTML = "";
+    
+    OPZIONI_FAZIONE[faz].clann.forEach((clann, idx) => {
+        const card = document.createElement("div");
+        card.className = "clann-card";
+        if (clannSelezionati.includes(idx)) {
+            card.classList.add("selezionato");
+        }
+        
+        card.innerHTML = `
+            <div class="clann-card-header">
+                <div class="clann-nome">${clann.nome}</div>
+                <div class="clann-costo">${clann.costo} c</div>
+            </div>
+            <div class="clann-card-body">
+                <img src="Immagini/Clann/${clann.nome}.png" alt="${clann.nome}" onerror="this.onerror=null;this.src='Immagini/Clann/${clann.nome}.jpeg'">
+                <div class="clann-membri">${clann.membri.join('<br>')}</div>
+            </div>
+        `;
+        
+        card.onclick = () => {
+            if (clannSelezionati.includes(idx)) {
+                clannSelezionati = clannSelezionati.filter(c => c !== idx);
+                card.classList.remove("selezionato");
+            } else {
+                clannSelezionati.push(idx);
+                card.classList.add("selezionato");
+            }
+        };
+        
+        griglia.appendChild(card);
+    });
+    
+    overlay.classList.add("attivo");
+}
+
+function chiudiPopupClann() {
+    const overlay = document.getElementById("popup-clann-overlay");
+    if (overlay) overlay.classList.remove("attivo");
+    
+    aggiornaAreaClannSelezionati();
+    aggiornaContatoriClann();
+    aggiornaTutto();
+    aggiornaValidazione();
+}
+
+function aggiornaAreaClannSelezionati() {
+    const area = document.getElementById("clann-selezionati-area");
+    if (!area) return;
+    
+    const faz = fazioneScelta;
+    if (!OPZIONI_FAZIONE[faz] || !OPZIONI_FAZIONE[faz].clann) return;
+    
+    area.innerHTML = clannSelezionati.map(idx => {
+        const clann = OPZIONI_FAZIONE[faz].clann[idx];
+        return `
+            <div class="clann-selezionato-card" style="position: relative;">
+                <img src="Immagini/Clann/${clann.nome}.png" alt="${clann.nome}" onerror="this.onerror=null;this.src='Immagini/Clann/${clann.nome}.jpeg'">
+                <div class="clann-sel-info">
+                    <span class="clann-sel-nome">${clann.nome.replace("Clann ", "")}</span>
+                    <span class="clann-sel-costo">${clann.costo} c</span>
+                </div>
+                <span class="clann-rimuovi" onclick="event.stopPropagation(); rimuoviClann(${idx})">✖</span>
+            </div>
+        `;
+    }).join('');
+}
+
+function rimuoviClann(idx) {
+    clannSelezionati = clannSelezionati.filter(c => c !== idx);
+    aggiornaAreaClannSelezionati();
+    aggiornaContatoriClann();
+    aggiornaTutto();
+    aggiornaValidazione();
+}
+
+function aggiornaVocazioneRoma() {
+    const vocazione = document.getElementById("roma-vocazione")?.value;
+    const container = document.getElementById("roma-promozioni");
+    const titolo = document.getElementById("roma-promozioni-titolo");
+    if (!container) return;
+    
+    const haLucius = rosaScelta.some(s => s.nome === "Lucius");
+    const selectVoc = document.getElementById("roma-vocazione");
+    if (selectVoc) {
+        if (haLucius) {
+            selectVoc.value = "Impero";
+            selectVoc.disabled = true;
+        } else {
+            selectVoc.disabled = false;
+        }
+    }
+    
+    if (vocazione === "Impero") {
+        container.style.display = "flex";
+        if (titolo) titolo.style.display = "block";
+        
+        const legionari = [];
+        rosaScelta.forEach((s, idx) => {
+            if (s.nome === "Legionario" || s.nome === "Centurione") {
+                legionari.push(idx);
+            }
+        });
+        
+        if (legionari.length === 0) {
+            container.innerHTML = '<div style="color: #999;">Nessun Legionario in rosa</div>';
+            return;
+        }
+        
+        if (!window.promozioniRoma) window.promozioniRoma = {};
+        
+        const maxPromozioni = Math.floor(legionari.length / 2);
+        let promossi = 0;
+        legionari.forEach(idx => { if (window.promozioniRoma[idx]) promossi++; });
+        if (titolo) titolo.innerHTML = `Promuovi a Centurione (max ${maxPromozioni}):`;
+        
+        const colonne = [[], [], [], []];
+        legionari.forEach((idx, i) => {
+            colonne[Math.floor(i / 4)].push(idx);
+        });
+        
+        container.innerHTML = colonne.map(col => {
+            return `
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 3px;">
+                    ${col.map(idx => {
+                        const promosso = window.promozioniRoma[idx] || false;
+                        const disabilitato = !promosso && promossi >= maxPromozioni;
+                        return `
+                            <div style="display: flex; align-items: center; gap: 22px; padding: 1px 0;">
+                                <div style="width: 25px; height: 25px; border-radius: 50%; border: 2px solid var(--primary); background: white; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1em;">${idx + 1}</div>
+                                <input type="checkbox" class="checkbox-legionario" ${promosso ? "checked" : ""} ${disabilitato ? "disabled" : ""} onchange="promuoviLegionario(${idx}, this.checked)" style="accent-color: var(--primary);">
+                                <span style="font-size: 1.2em;">${rosaScelta[idx].nome}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }).join('');
+    } else {
+        container.style.display = "none";
+        if (titolo) titolo.style.display = "none";
+        for (let key in window.promozioniRoma) {
+            if (window.promozioniRoma[key]) {
+                rosaScelta[parseInt(key)].nome = "Legionario";
+            }
+        }
+        window.promozioniRoma = {};
+        aggiornaTutto();
+    }
+    aggiornaValidazione();
+}
+
+function promuoviLegionario(idx, promuovi) {
+    if (!window.promozioniRoma) window.promozioniRoma = {};
+    window.promozioniRoma[idx] = promuovi;
+    
+    if (promuovi) {
+        rosaScelta[idx].nome = "Centurione";
+    } else {
+        rosaScelta[idx].nome = "Legionario";
+    }
+    
+    aggiornaTutto();
+    aggiornaValidazione();
+    aggiornaVocazioneRoma();
+}
+
+window.onload = () => {
+    aggiornaTitoloSquadra();
+    aggiornaTutto();
+    disegnaIconeComitatus();
+    aggiornaPannelloOpzioni();
+};
+</script>
+</body>
+</html>
